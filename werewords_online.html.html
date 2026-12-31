@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Werewords Online — เล่นกับเพื่อนแบบเรียลไทม์ (21 หมวดหมู่ & ปรับจำนวนหมาป่า)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: "Noto Sans Thai", "Prompt", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 50% -15%, rgba(245, 158, 11, 0.18), transparent 45%),
+        radial-gradient(circle at 8% 28%, rgba(168, 85, 247, 0.16), transparent 42%),
+        radial-gradient(circle at 92% 78%, rgba(225, 29, 72, 0.16), transparent 45%),
+        #070a14;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .font-display {
+      font-family: "Prompt", "Noto Sans Thai", sans-serif;
+    }
+    .glass {
+      background: rgba(16, 22, 42, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .pop-in {
+      animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pulse-urgent {
+      animation: pulseUrgent 1s infinite;
+    }
+    @keyframes pulseUrgent {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
+      50% { box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+    }
+    .cat-scroll::-webkit-scrollbar { width: 6px; }
+    .cat-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.45); border-radius: 999px; }
+    .cat-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-100">
+  <div class="max-w-2xl mx-auto px-4 py-4 sm:py-7 pb-14">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-3 mb-5">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-2xl shadow-inner shrink-0">
+          🐺
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-display text-lg sm:text-2xl font-bold tracking-tight text-amber-100 truncate">Werewords</h1>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300">
+              ออนไลน์ • เรียลไทม์
+            </span>
+          </div>
+          <p id="connStatusText" class="text-xs text-slate-400 truncate">กำลังเชื่อมต่อเซิร์ฟเวอร์...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnRules" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition active:scale-[0.98]">
+          📜 กติกา
+        </button>
+        <button id="btnLeaveRoom" type="button" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-200 transition active:scale-[0.98]">
+          ออกห้อง
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-800 border border-amber-400/50 text-amber-100 text-sm shadow-2xl max-w-[92vw] text-center"></div>
+
+    <!-- Custom Confirm Modal (No window.confirm/alert) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass rounded-3xl max-w-sm w-full p-5 space-y-4 pop-in text-center">
+        <h3 id="confirmTitle" class="font-display text-lg font-bold text-amber-200">ยืนยัน</h3>
+        <p id="confirmDesc" class="text-sm text-slate-300">-</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btnConfirmCancel" type="button" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm">ยกเลิก</button>
+          <button id="btnConfirmOk" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm">ยืนยัน</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rulesModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 pop-in">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-lg font-bold text-amber-200">📜 กติกาย่อ Werewords</h2>
+          <button id="btnCloseRules" type="button" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">✕</button>
+        </div>
+        <ul class="space-y-2.5 text-sm text-slate-300 leading-relaxed">
+          <li><span class="text-amber-300 font-semibold">👑 Mayor (นายกเทศมนตรี):</span> เห็นคำลับและเป็นคนกดโทเคนตอบคำถาม (ใช่ / ไม่ใช่ / ใกล้เคียง / ไกลมาก / ถูกต้อง!)</li>
+          <li><span class="text-purple-300 font-semibold">🔮 Seer (ผู้หยั่งรู้):</span> เห็นคำลับ ช่วยใบ้ให้ชาวบ้านทายถูกโดยไม่ให้หมาป่ารู้ตัว</li>
+          <li><span class="text-rose-300 font-semibold">🐺 Werewolf (มนุษย์หมาป่า):</span> เห็นคำลับและเห็นชื่อหมาป่าด้วยกัน แฝงตัวและถ่วงเวลา หากชาวบ้านทายถูกให้เดาตัว Seer!</li>
+          <li><span class="text-emerald-300 font-semibold">🏡 Villager (ชาวบ้าน):</span> ไม่เห็นคำลับ ช่วยกันตั้งคำถามเพื่อทายคำให้ถูกก่อนหมดเวลา</li>
+        </ul>
+        <button id="btnRulesOk" type="button" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">
+          เข้าใจแล้ว
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 1. LOBBY ==================== -->
+    <section id="view-lobby" class="space-y-4">
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-5 pop-in">
+        <div class="text-center space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 text-[11px] font-bold">
+            ✨ เล่นออนไลน์ข้ามเครื่อง • 4–10 คน
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-amber-100">ยินดีต้อนรับสู่ Werewords</h2>
+          <p class="text-xs sm:text-sm text-slate-400">ตั้งชื่อของคุณ แล้วสร้างห้องใหม่หรือกรอกรหัสห้องเพื่อเล่นกับเพื่อน</p>
+        </div>
+
+        <!-- Player Name -->
+        <div class="space-y-1.5">
+          <label for="lobbyNameInput" class="block text-sm font-semibold text-slate-200">ชื่อของคุณ</label>
+          <input
+            id="lobbyNameInput"
+            type="text"
+            maxlength="20"
+            placeholder="เช่น ต้น, ฟ้า, บีม..."
+            class="w-full px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-base text-slate-100 placeholder:text-slate-500"
+          />
+        </div>
+
+        <!-- Create Room -->
+        <button
+          id="btnCreateRoom"
+          type="button"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-display font-extrabold text-base sm:text-lg shadow-lg shadow-amber-500/20 transition active:scale-[0.99]"
+        >
+          ➕ สร้างห้องใหม่
+        </button>
+
+        <div class="flex items-center gap-3 text-xs text-slate-500">
+          <div class="h-px flex-1 bg-slate-800"></div>
+          <span>หรือเข้าร่วมห้องที่มีอยู่แล้ว</span>
+          <div class="h-px flex-1 bg-slate-800"></div>
+        </div>
+
+        <!-- Join Room -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input
+            id="lobbyCodeInput"
+            type="text"
+            maxlength="4"
+            placeholder="รหัสห้อง 4 ตัว (เช่น AB12)"
+            class="flex-1 px-4 py-3 rounded-2xl bg-slate-950/90 border border-slate-700 focus:border-purple-400 focus:outline-none text-center sm:text-left font-display font-bold tracking-widest uppercase text-amber-200 placeholder:text-slate-500 placeholder:tracking-normal placeholder:font-normal"
+          />
+          <button
+            id="btnJoinRoom"
+            type="button"
+            class="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-500 hover:from-purple-500 hover:to-indigo-400 text-white font-display font-bold text-base shadow-lg shadow-purple-900/30 transition active:scale-[0.99]"
+          >
+            🚀 เข้าร่วม
+          </button>
+        </div>
+
+        <div id="lobbyInviteBanner" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/35 p-3 text-center text-xs text-amber-200">
+          คุณเปิดจากลิงก์เชิญเข้าห้อง <strong id="lobbyInviteCode" class="font-display text-sm tracking-widest">-</strong> กรอกชื่อด้านบนแล้วกด <strong>เข้าร่วม</strong> ได้เลยครับ!
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. WAITING ROOM ==================== -->
+    <section id="view-waiting" class="hidden space-y-4">
+      <!-- Room Code & Invite Card -->
+      <div class="glass rounded-3xl p-5 space-y-4 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-xs text-slate-400">รหัสห้อง</div>
+            <div id="roomCodeDisplay" class="font-display text-3xl sm:text-4xl font-extrabold tracking-widest text-amber-300">----</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnCopyCode" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs sm:text-sm font-semibold transition active:scale-[0.97]">
+              📋 คัดลอกรหัส
+            </button>
+            <button id="btnCopyLink" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 text-xs sm:text-sm font-bold transition active:scale-[0.97]">
+              🔗 คัดลอกลิงก์เชิญ
+            </button>
+          </div>
+        </div>
+
+        <!-- Players List -->
+        <div class="space-y-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-200">ผู้เล่นในห้อง (<span id="waitingPlayerCount">0</span>)</span>
+            <span id="hostBadgeInfo" class="text-[11px] text-amber-300/90">แนะนำ 4–10 คน</span>
+          </div>
+          <div id="waitingPlayersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Settings Panel (Host editable, others read-only) -->
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-5 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-lg font-bold text-amber-100">⚙️ ตั้งค่าเกม</h3>
+            <p id="settingsPermissionHint" class="text-xs text-slate-400">หัวหน้าห้องเป็นผู้ปรับการตั้งค่า</p>
+          </div>
+          <span id="totalBankBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200">
+            21 หมวด • 0 คำ
+          </span>
+        </div>
+
+        <!-- Werewolf Count & Mayor Secret Role -->
+        <div class="rounded-2xl bg-slate-950/70 border border-slate-700/80 p-4 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold text-rose-200">🐺 จำนวนมนุษย์หมาป่า (Werewolves)</div>
+              <div class="text-xs text-slate-400">ปรับได้ 1–3 ตัว (สัมพันธ์กับจำนวนผู้เล่น)</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnWolfMinus" type="button" class="host-only-ctrl w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lg font-bold text-slate-100 transition active:scale-95">−</button>
+              <span id="wolfCountDisplay" class="w-10 text-center font-display text-2xl font-extrabold text-rose-300 tabular-nums">1</span>
+              <button id="btnWolfPlus" type="button" class="host-only-ctrl w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-lg font-bold text-slate-100 transition active:scale-95">+</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 pt-2 border-t border-slate-800">
+            <div>
+              <div class="text-xs sm:text-sm font-semibold text-amber-200">👑 Mayor มีบทบาทลับทับได้</div>
+              <div class="text-[11px] text-slate-400">ตามกติกาแท้: Mayor จะสุ่มได้เป็น ชาวบ้าน / หมาป่า / ผู้หยั่งรู้ ด้วย</div>
+            </div>
+            <button id="btnToggleMayorSecret" type="button" class="host-only-ctrl px-3 py-1.5 rounded-xl text-xs font-bold border transition shrink-0">
+              เปิดอยู่
+            </button>
+          </div>
+
+          <div id="roleBreakdownBox" class="rounded-xl bg-slate-900/90 border border-slate-700/70 px-3 py-2 text-xs text-slate-200 flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <!-- Timer Duration -->
+        <div class="space-y-2">
+          <label class="block text-sm font-semibold text-slate-200">⏱️ เวลาในรอบ</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-dur="2" class="dur-btn host-only-ctrl py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition">2 นาที</button>
+            <button type="button" data-dur="3" class="dur-btn host-only-ctrl py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition">3 นาที</button>
+            <button type="button" data-dur="4" class="dur-btn host-only-ctrl py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition">4 นาที</button>
+            <button type="button" data-dur="5" class="dur-btn host-only-ctrl py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition">5 นาที</button>
+          </div>
+        </div>
+
+        <!-- Categories (21 Categories + Search + Multi-select) -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-sm font-semibold text-slate-200">📚 หมวดหมู่คำศัพท์ (เลือกได้หลายหมวด)</label>
+            <div class="flex items-center gap-1.5">
+              <button id="btnSelectAllCats" type="button" class="host-only-ctrl text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 hover:bg-amber-500/25 transition">
+                เลือกทั้งหมด
+              </button>
+              <button id="btnClearCats" type="button" class="host-only-ctrl text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 transition">
+                ล้างทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <input
+            id="catSearchInput"
+            type="text"
+            placeholder="🔍 ค้นหาหมวดหมู่ (เช่น อาหาร, หนัง, อวกาศ...)"
+            class="w-full px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs sm:text-sm text-slate-100 placeholder:text-slate-500"
+          />
+
+          <div id="categoryGrid" class="flex flex-wrap gap-1.5 max-h-52 overflow-y-auto pr-1 cat-scroll"></div>
+          <div id="selectedCatSummary" class="text-[11px] text-amber-300/90">เลือกอยู่: ทุกหมวดหมู่</div>
+        </div>
+
+        <!-- Start Game Button (Host only) -->
+        <button
+          id="btnStartGame"
+          type="button"
+          class="hidden w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-display font-extrabold text-base sm:text-lg shadow-lg shadow-amber-500/20 transition active:scale-[0.99]"
+        >
+          🎲 เริ่มเกม &amp; แจกบทบาททุกเครื่อง
+        </button>
+        <div id="waitingForHostBanner" class="hidden rounded-2xl bg-slate-950/80 border border-slate-700 p-3.5 text-center text-sm text-slate-300">
+          ⏳ กำลังรอหัวหน้าห้องกดเริ่มเกม...
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ROLE REVEAL (PRIVATE PER DEVICE) ==================== -->
+    <section id="view-reveal" class="hidden space-y-4">
+      <div class="glass rounded-3xl p-5 sm:p-7 space-y-5 text-center pop-in">
+        <div class="flex items-center justify-between text-xs">
+          <span class="px-3 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300">
+            บทบาทส่วนตัวของคุณ
+          </span>
+          <span id="revealReadyBadge" class="px-3 py-1 rounded-full bg-slate-950 border border-amber-400/40 text-amber-300 font-bold">
+            พร้อมแล้ว 0 / 0
+          </span>
+        </div>
+
+        <!-- Hidden Card State -->
+        <div id="revealLockedBox" class="rounded-3xl bg-slate-950/90 border border-slate-700/80 p-7 sm:p-8 space-y-5">
+          <div class="text-5xl">🤫</div>
+          <div class="space-y-1">
+            <div class="text-xs text-slate-400">สวัสดีคุณ</div>
+            <div id="revealMyName" class="font-display text-3xl font-extrabold text-amber-200">-</div>
+            <p class="text-xs text-slate-400 pt-1">กดเพื่อเปิดดูบทบาทลับเฉพาะหน้าจอของคุณ</p>
+          </div>
+          <button
+            id="btnShowMyRole"
+            type="button"
+            class="w-full py-4 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-500 hover:from-purple-500 hover:to-indigo-400 text-white font-display font-bold text-base shadow-lg shadow-purple-900/30 transition active:scale-[0.99]"
+          >
+            👁️ กดเพื่อดูบทบาทลับ
+          </button>
+        </div>
+
+        <!-- Revealed Card State -->
+        <div id="revealOpenBox" class="hidden rounded-3xl bg-slate-950/95 border border-amber-400/35 p-6 sm:p-7 space-y-5 pop-in">
+          <div id="revealCardContent" class="space-y-4"></div>
+          <button
+            id="btnHideMyRole"
+            type="button"
+            class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-sm transition"
+          >
+            🙈 ซ่อนการ์ดชั่วคราว
+          </button>
+        </div>
+
+        <!-- Ready Status & Start Board -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-800">
+          <div id="revealPlayersStatus" class="flex flex-wrap justify-center gap-1.5"></div>
+          <button
+            id="btnGoToBoard"
+            type="button"
+            class="hidden w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display font-extrabold text-base shadow-lg shadow-emerald-900/25 transition active:scale-[0.99]"
+          >
+            ⏱️ ไปที่กระดานเกม &amp; เริ่มจับเวลา!
+          </button>
+          <div id="waitStartBoardHint" class="hidden text-xs text-slate-400">
+            รอหัวหน้าห้องหรือ Mayor กดเริ่มจับเวลาเมื่อทุกคนดูบทบาทครบแล้ว
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. GAME BOARD ==================== -->
+    <section id="view-board" class="hidden space-y-4">
+      <!-- Timer Card -->
+      <div id="timerCard" class="glass rounded-3xl p-5 sm:p-6 text-center space-y-4 pop-in">
+        <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="px-3 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300">
+            หมวด: <strong id="boardCategoryText" class="text-amber-300">-</strong>
+          </span>
+          <span class="px-3 py-1 rounded-full bg-slate-950 border border-amber-400/35 text-amber-200">
+            👑 Mayor: <strong id="boardMayorName">-</strong>
+          </span>
+          <span class="px-3 py-1 rounded-full bg-slate-950 border border-rose-500/35 text-rose-200">
+            🐺 หมาป่า: <strong id="boardWolfCount">1</strong>
+          </span>
+        </div>
+
+        <div id="timerDisplay" class="font-display text-6xl sm:text-7xl font-extrabold tracking-wider text-amber-200 tabular-nums">
+          04:00
+        </div>
+
+        <!-- Timer Controls (Host or Mayor only) -->
+        <div id="boardTimerControls" class="hidden flex-wrap items-center justify-center gap-2">
+          <button id="btnTimerToggle" type="button" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition active:scale-[0.98]">
+            ⏸ พักเวลา
+          </button>
+          <button id="btnTimerPlus30" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 font-bold text-sm transition active:scale-[0.98]">
+            +30s
+          </button>
+        </div>
+      </div>
+
+      <!-- Secret Word Peek (For those allowed to see it) -->
+      <div class="glass rounded-3xl p-4 space-y-2.5">
+        <button id="btnBoardPeek" type="button" class="w-full flex items-center justify-between px-4 py-3 rounded-2xl bg-slate-950 hover:bg-slate-900 border border-slate-700 transition">
+          <span id="boardPeekTitle" class="text-sm font-bold text-amber-200">🔑 กดเพื่อดูบทบาท / คำศัพท์ลับของคุณ</span>
+          <span id="boardPeekLabel" class="text-xs font-semibold text-amber-300 px-2.5 py-1 rounded-lg bg-amber-500/15">แสดง</span>
+        </button>
+        <div id="boardPeekBox" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/40 p-4 text-center pop-in space-y-1"></div>
+      </div>
+
+      <!-- Answer Tokens -->
+      <div class="glass rounded-3xl p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-amber-100">โทเคนคำตอบของ Mayor</h3>
+            <p id="tokenPermHint" class="text-xs text-slate-400">เฉพาะ Mayor เท่านั้นที่กดโทเคนได้</p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-slate-950 border border-slate-700 text-slate-300 shrink-0">
+            ใช้ไป <strong id="totalTokenCount" class="text-emerald-300">0</strong>
+          </span>
+        </div>
+
+        <div id="tokenButtonsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+        <div class="space-y-1.5 pt-1">
+          <div class="text-xs font-semibold text-slate-400">ประวัติโทเคนล่าสุด</div>
+          <div id="tokenHistoryList" class="flex flex-wrap gap-1.5 min-h-[30px]"></div>
+        </div>
+      </div>
+
+      <!-- Action Buttons (Host or Mayor) -->
+      <div id="boardEndActions" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button
+          id="btnGuessedRight"
+          type="button"
+          class="py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-display font-extrabold text-base shadow-lg shadow-emerald-900/25 transition active:scale-[0.99]"
+        >
+          🎉 ทายคำถูก!
+        </button>
+        <button
+          id="btnEndGame"
+          type="button"
+          class="py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-display font-extrabold text-base shadow-lg shadow-rose-900/30 transition active:scale-[0.99]"
+        >
+          ⏰ จบเกม / เฉลย
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SUMMARY & REVEAL ==================== -->
+    <section id="view-end" class="hidden space-y-4">
+      <div class="glass rounded-3xl p-5 sm:p-7 space-y-5 pop-in">
+        <div class="text-center space-y-2">
+          <div class="text-xs font-semibold text-amber-300 uppercase tracking-wider">จบเกม • สรุปผลและเฉลย</div>
+          <div class="rounded-2xl bg-amber-500/15 border border-amber-400/40 p-4 max-w-sm mx-auto">
+            <div class="text-xs text-amber-200/90">คำศัพท์ลับที่ถูกต้อง</div>
+            <div id="endSecretWord" class="font-display text-3xl font-extrabold text-amber-200 mt-1">-</div>
+            <div id="endMetaText" class="text-xs text-amber-300/80 mt-1">-</div>
+          </div>
+          <div id="endWinnerBadge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-950 border border-slate-700 text-sm font-bold text-slate-100"></div>
+        </div>
+
+        <!-- Winner Selector (Host/Mayor can adjust) -->
+        <div id="endWinnerPicker" class="hidden grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" data-win="village" class="win-btn py-2.5 px-3 rounded-2xl border font-bold text-xs sm:text-sm transition">🏡 ชาวบ้านชนะ</button>
+          <button type="button" data-win="werewolf" class="win-btn py-2.5 px-3 rounded-2xl border font-bold text-xs sm:text-sm transition">🐺 หมาป่าชนะ</button>
+          <button type="button" data-win="vote" class="win-btn py-2.5 px-3 rounded-2xl border font-bold text-xs sm:text-sm transition">⚖️ โหวตจับตัว</button>
+        </div>
+
+        <!-- All Players Roles -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-slate-200">เฉลยบทบาทผู้เล่นทุกคน</h3>
+          <div id="endPlayersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button
+            id="btnCopySummary"
+            type="button"
+            class="flex-1 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-amber-400/45 text-amber-200 font-bold text-sm sm:text-base transition"
+          >
+            📋 คัดลอกสรุปผลไปวาง LINE / Discord
+          </button>
+          <button
+            id="btnPlayAgain"
+            type="button"
+            class="hidden flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-display font-extrabold text-sm sm:text-base transition"
+          >
+            🔄 เล่นรอบใหม่ (กลับห้องรอ)
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Firebase SDK & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== คลังคำศัพท์ภาษาไทย 21 หมวดหมู่ (650+ คำ) ====================
+    const WORD_BANK = {
+      'สัตว์': [
+        'ช้าง', 'แมว', 'สุนัข', 'สิงโต', 'เสือโคร่ง', 'กระต่าย', 'เต่า', 'ลิง', 'หมีแพนด้า', 'ยีราฟ',
+        'นกฮูก', 'เพนกวิน', 'ปลาโลมา', 'จระเข้', 'ค้างคาว', 'จิ้งจอก', 'ผีเสื้อ', 'ม้าน้ำ', 'ฉลาม', 'นกกระจอกเทศ',
+        'ตุ่นปากเป็ด', 'สมเสร็จ', 'ตัวนิ่ม', 'พะยูน', 'นกเงือก', 'เมียร์แคต', 'อูฐ', 'คาปิบาร่า', 'แมงกะพรุน', 'ปลากระเบน',
+        'กิ้งก่าคาเมเลี่ยน', 'แรด', 'ฮิปโปโปเตมัส', 'นาก', 'นกฟลามิงโก', 'แมวน้ำ'
+      ],
+      'อาหารและขนม': [
+        'ข้าวผัด', 'ส้มตำ', 'ผัดไทย', 'ไข่เจียว', 'หมูกระทะ', 'ข้าวมันไก่', 'ก๋วยเตี๋ยว', 'พิซซ่า', 'ซูชิ', 'บัวลอย',
+        'ไอศกรีม', 'ต้มยำกุ้ง', 'แกงเขียวหวาน', 'ขนมจีนน้ำยา', 'หมูปิ้ง', 'ราเมน', 'ติ่มซำ', 'สเต๊ก', 'กะเพราหมูสับ', 'ข้าวเหนียวมะม่วง',
+        'ลอดช่อง', 'น้ำพริกกะปิ', 'ทาโกะยากิ', 'มัสมั่นไก่', 'ห่อหมก', 'ไข่ลูกเขย', 'ขนมเบื้อง', 'ครัวซองต์', 'คาโบนาร่า', 'บิงซู',
+        'สังขยาฟักทอง', 'ผัดซีอิ๊ว', 'แกงฮังเล', 'ข้าวซอย', 'ชาบู', 'โดนัท'
+      ],
+      'เครื่องดื่ม': [
+        'ชานมไข่มุก', 'กาแฟเย็น', 'โอเลี้ยง', 'ชาไทย', 'น้ำส้มคั้น', 'น้ำมะพร้าว', 'น้ำมะนาว', 'นมสด', 'โกโก้เย็น', 'ชาเขียว',
+        'อเมริกาโน่', 'ลาเต้', 'คาปูชิโน่', 'เอสเพรสโซ่', 'น้ำอัดลม', 'สมูทตี้', 'น้ำเก๊กฮวย', 'น้ำกระเจี๊ยบ', 'น้ำตะไคร้', 'น้ำขิง',
+        'น้ำเต้าหู้', 'นมชมพู', 'ชาอู่หลง', 'มิลค์เชค', 'น้ำแร่', 'โซดา', 'ชามะนาว', 'มัทฉะ', 'น้ำใบเตย', 'ช็อกโกแลตร้อน'
+      ],
+      'ผลไม้และผัก': [
+        'ทุเรียน', 'มะม่วง', 'มังคุด', 'เงาะ', 'ลำไย', 'แตงโม', 'สับปะรด', 'กล้วยหอม', 'มะละกอ', 'สตรอว์เบอร์รี',
+        'แอปเปิ้ล', 'องุ่น', 'ลิ้นจี่', 'มะพร้าว', 'ขนุน', 'น้อยหน่า', 'ฝรั่ง', 'ชมพู่', 'มะนาว', 'มะเขือเทศ',
+        'แครอท', 'บรอกโคลี', 'กะหล่ำปลี', 'ผักบุ้ง', 'คะน้า', 'ข้าวโพด', 'ฟักทอง', 'มันฝรั่ง', 'แตงกวา', 'หัวหอม',
+        'กระเทียม', 'พริกขี้หนู', 'ขิง', 'มะระ', 'หน่อไม้ฝรั่ง'
+      ],
+      'อาชีพ': [
+        'หมอ', 'ครู', 'ตำรวจ', 'ทหาร', 'เชฟ', 'นักร้อง', 'นักแสดง', 'ช่างภาพ', 'คนขับแท็กซี่', 'ชาวนา',
+        'นักฟุตบอล', 'พยาบาล', 'นักบินอวกาศ', 'นักสืบ', 'สัตวแพทย์', 'สถาปนิก', 'นักดับเพลิง', 'นักดนตรี', 'ไกด์นำเที่ยว', 'ช่างตัดผม',
+        'ทนายความ', 'ผู้ตัดสิน', 'วิศวกร', 'พนักงานส่งของ', 'นักโบราณคดี', 'นักพากย์เสียง', 'นักมายากล', 'บรรณารักษ์', 'นักบัญชี', 'ผู้กำกับหนัง',
+        'บาริสต้า', 'โปรแกรมเมอร์', 'นักแปล', 'นักประดิษฐ์', 'นักบิน'
+      ],
+      'สถานที่': [
+        'โรงเรียน', 'โรงพยาบาล', 'ชายหาด', 'ตลาดน้ำ', 'วัด', 'สวนสนุก', 'โรงหนัง', 'ร้านกาแฟ', 'สนามบิน', 'ภูเขา',
+        'น้ำตก', 'หอสมุด', 'พิพิธภัณฑ์', 'สถานีรถไฟ', 'สนามกีฬา', 'สวนสัตว์', 'ห้างสรรพสินค้า', 'ร้านตัดผม', 'ร้านหนังสือ', 'สระว่ายน้ำ',
+        'ท่าเรือ', 'หอดูดาว', 'ภูเขาไฟ', 'ประภาคาร', 'อุทยานแห่งชาติ', 'ปราสาท', 'เขื่อน', 'โรงละคร', 'ห้องทดลอง', 'ค่ายลูกเสือ',
+        'ถ้ำ', 'ทะเลทราย', 'เกาะร้าง', 'ร้านสะดวกซื้อ', 'ตลาดนัดกลางคืน'
+      ],
+      'กีฬา': [
+        'ฟุตบอล', 'บาสเกตบอล', 'วอลเลย์บอล', 'แบดมินตัน', 'เทนนิส', 'ปิงปอง', 'ว่ายน้ำ', 'วิ่งมาราธอน', 'มวยไทย', 'ตะกร้อ',
+        'กอล์ฟ', 'โบว์ลิ่ง', 'ยิงธนู', 'ฟันดาบ', 'ปั่นจักรยาน', 'ปีนหน้าผา', 'ดำน้ำ', 'เซิร์ฟบอร์ด', 'สเก็ตบอร์ด', 'ไอซ์สเก็ต',
+        'โยคะ', 'เต้นแอโรบิก', 'พายเรือ', 'ยกน้ำหนัก', 'ยิมนาสติก', 'เบสบอล', 'รักบี้', 'ตั้งแคมป์', 'ตกปลา', 'ถ่ายรูป'
+      ],
+      'เทคโนโลยี': [
+        'สมาร์ตโฟน', 'แล็ปท็อป', 'แท็บเล็ต', 'สมาร์ตวอทช์', 'หูฟังไร้สาย', 'พาวเวอร์แบงก์', 'โดรน', 'กล้องดิจิทัล', 'ลำโพงบลูทูธ', 'แว่นวีอาร์',
+        'เครื่องพิมพ์', 'เราเตอร์ไวไฟ', 'แฟลชไดรฟ์', 'คีย์บอร์ด', 'เมาส์', 'จอยเกม', 'จอคอมพิวเตอร์', 'โปรเจกเตอร์', 'สายชาร์จ', 'การ์ดหน่วยความจำ',
+        'ไมโครโฟน', 'เว็บแคม', 'เครื่องคิดเลข', 'จีพีเอส', 'รีโมตคอนโทรล', 'กล้องวงจรปิด', 'เครื่องสแกน', 'หุ่นยนต์', 'คิวอาร์โค้ด', 'บลูทูธ'
+      ],
+      'ของใช้ในบ้าน': [
+        'พัดลม', 'หมอน', 'ผ้าห่ม', 'แปรงสีฟัน', 'กรรไกร', 'นาฬิกา', 'กระจก', 'ร่ม', 'กุญแจ', 'ช้อนส้อม',
+        'เก้าอี้', 'แก้วน้ำ', 'หม้อหุงข้าว', 'ไมโครเวฟ', 'ไฟฉาย', 'เครื่องปิ้งขนมปัง', 'ไม้กวาด', 'กระติกน้ำ', 'ยาดม', 'เตารีด',
+        'กล่องทิชชู่', 'ที่เปิดขวด', 'เข็มกลัด', 'เทอร์โมมิเตอร์', 'เครื่องดูดฝุ่น', 'ตะหลิว', 'ที่หนีบผ้า', 'กระชอน', 'กรรไกรตัดเล็บ', 'กาน้ำร้อน',
+        'เครื่องชั่งน้ำหนัก', 'โคมไฟ', 'ปลั๊กพ่วง', 'ผ้ากันเปื้อน', 'ตู้เย็น'
+      ],
+      'เสื้อผ้า': [
+        'เสื้อยืด', 'กางเกงยีนส์', 'กระโปรง', 'ชุดนักเรียน', 'ชุดว่ายน้ำ', 'เสื้อกันฝน', 'เสื้อกันหนาว', 'เนกไท', 'หมวกแก๊ป', 'แว่นกันแดด',
+        'รองเท้าผ้าใบ', 'รองเท้าแตะ', 'ถุงเท้า', 'เข็มขัด', 'นาฬิกาข้อมือ', 'สร้อยคอ', 'แหวน', 'ต่างหู', 'กำไลข้อมือ', 'กระเป๋าสะพาย',
+        'กระเป๋าสตางค์', 'ผ้าพันคอ', 'ถุงมือ', 'เสื้อเชิ้ต', 'สูท', 'ชุดนอน', 'ผ้าคลุมไหล่', 'กิ๊บติดผม', 'ยางรัดผม', 'หน้ากากอนามัย'
+      ],
+      'ยานพาหนะ': [
+        'รถยนต์', 'รถจักรยานยนต์', 'รถตุ๊กตุ๊ก', 'รถเมล์', 'รถไฟฟ้า', 'รถไฟความเร็วสูง', 'จักรยาน', 'รถพยาบาล', 'รถดับเพลิง', 'รถตำรวจ',
+        'รถบรรทุก', 'รถแทรกเตอร์', 'รถโรงเรียน', 'แท็กซี่', 'สกู๊ตเตอร์', 'เครื่องบิน', 'เฮลิคอปเตอร์', 'บอลลูนลมร้อน', 'จรวด', 'เรือใบ',
+        'เรือดำน้ำ', 'เรือสำราญ', 'เรือคายัค', 'เจ็ตสกี', 'กระเช้าลอยฟ้า', 'รถม้า', 'สเก็ตบอร์ด', 'เรือหางยาว', 'รถบ้าน', 'เรือเฟอร์รี่'
+      ],
+      'ธรรมชาติ': [
+        'รุ้งกินน้ำ', 'ฟ้าผ่า', 'พายุทอร์นาโด', 'แผ่นดินไหว', 'สึนามิ', 'ภูเขาไฟระเบิด', 'แสงเหนือ', 'สุริยุปราคา', 'จันทรุปราคา', 'ดาวตก',
+        'หิมะ', 'ลูกเห็บ', 'หมอก', 'น้ำค้าง', 'น้ำขึ้นน้ำลง', 'คลื่นยักษ์', 'ธารน้ำแข็ง', 'ทะเลทราย', 'โอเอซิส', 'ถ้ำหินงอกหินย้อย',
+        'ปะการัง', 'ป่าดิบชื้น', 'ทุ่งหญ้า', 'หน้าผา', 'น้ำพุร้อน', 'เมฆฝน', 'พระอาทิตย์ตก', 'พระจันทร์เต็มดวง', 'สายลม', 'น้ำท่วม'
+      ],
+      'ดนตรี': [
+        'กีตาร์', 'เปียโน', 'กลองชุด', 'ไวโอลิน', 'ขลุ่ย', 'แซกโซโฟน', 'ทรัมเป็ต', 'อูคูเลเล่', 'เบส', 'เชลโล',
+        'ฮาร์ป', 'หีบเพลง', 'ระนาดเอก', 'ขิม', 'จะเข้', 'แคน', 'ซออู้', 'พิณ', 'กลองยาว', 'แทมบูรีน',
+        'คาราโอเกะ', 'คอนเสิร์ต', 'วงออร์เคสตรา', 'ไมโครโฟน', 'โน้ตดนตรี', 'จังหวะ', 'ประสานเสียง', 'แร็ป', 'เพลงร็อก', 'เพลงแจ๊ส'
+      ],
+      'ภาพยนตร์/การ์ตูน': [
+        'โดราเอมอน', 'โคนัน', 'นารูโตะ', 'วันพีซ', 'ดราก้อนบอล', 'โปเกมอน', 'แฮร์รี่ พอตเตอร์', 'สตาร์ วอร์ส', 'จูราสสิค พาร์ค', 'ไททานิค',
+        'ดิอเวนเจอร์ส', 'ทอย สตอรี่', 'โฟรเซ่น', 'เดอะ ไลอ้อน คิง', 'มินเนี่ยน', 'ชินจัง', 'เซเลอร์มูน', 'ดาบพิฆาตอสูร', 'สปิริต อะเวย์', 'อวตาร',
+        'แมทริกซ์', 'อินเซปชั่น', 'ก็อดซิลล่า', 'คิงคอง', 'เชอร์ล็อก โฮล์มส์', 'เจมส์ บอนด์', 'สควิดเกม', 'สเตรนเจอร์ ธิงส์', 'ชเร็ค', 'กังฟูแพนด้า'
+      ],
+      'เกม/ของเล่น': [
+        'หมากรุก', 'หมากฮอส', 'เกมเศรษฐี', 'การ์ดอูโน่', 'ต่อตึกเจงก้า', 'รูบิค', 'ตัวต่อเลโก้', 'ตุ๊กตาหมี', 'หุ่นยนต์แปลงร่าง', 'ว่าว',
+        'ลูกข่าง', 'ลูกแก้ว', 'โยโย่', 'รถบังคับ', 'โดมิโน', 'ไพ่ป๊อก', 'เกมบอร์ด', 'มายคราฟต์', 'มาริโอ', 'เตตริส',
+        'แพคแมน', 'เป่ายิ้งฉุบ', 'ซ่อนหา', 'ชักเย่อ', 'กระโดดเชือก', 'สไลเดอร์', 'ชิงช้า', 'ปืนฉีดน้ำ', 'ฟิกเกอร์', 'จิ๊กซอว์'
+      ],
+      'โรงเรียน': [
+        'ดินสอ', 'ปากกาลูกลื่น', 'ยางลบ', 'ไม้บรรทัด', 'กบเหลาดินสอ', 'กระเป๋านักเรียน', 'สมุดบันทึก', 'กรรไกร', 'กาวแท่ง', 'เทปกาว',
+        'ปากกาเน้นข้อความ', 'สีไม้', 'สีน้ำ', 'พู่กัน', 'กระดานดำ', 'ชอล์ก', 'ไวท์บอร์ด', 'ที่เย็บกระดาษ', 'คลิปหนีบกระดาษ', 'แฟ้มเอกสาร',
+        'วงเวียน', 'ลูกโลกจำลอง', 'กล้องจุลทรรศน์', 'ชุดนักเรียน', 'ห้องสมุด', 'โรงอาหาร', 'สนามฟุตบอล', 'เสาธง', 'ระฆังโรงเรียน', 'ใบประกาศนียบัตร'
+      ],
+      'ร่างกาย/สุขภาพ': [
+        'หัวใจ', 'สมอง', 'ปอด', 'กระเพาะอาหาร', 'ตับ', 'ไต', 'กระดูกสันหลัง', 'กล้ามเนื้อ', 'ดวงตา', 'หู',
+        'จมูก', 'ฟัน', 'ลิ้น', 'เส้นผม', 'เล็บ', 'รอยยิ้ม', 'น้ำตา', 'เหงื่อ', 'ไข้หวัด', 'อาการไอ',
+        'พลาสเตอร์ยา', 'ยาพาราเซตามอล', 'วิตามิน', 'วัคซีน', 'เครื่องวัดความดัน', 'ปรอทวัดไข้', 'รถเข็นผู้ป่วย', 'ไม้ค้ำยัน', 'ผ้าพันแผล', 'เครื่องฟังตรวจหัวใจ'
+      ],
+      'เทศกาล': [
+        'สงกรานต์', 'ลอยกระทง', 'ปีใหม่', 'คริสต์มาส', 'ฮาโลวีน', 'ตรุษจีน', 'วาเลนไทน์', 'วันแม่', 'วันพ่อ', 'วันเด็ก',
+        'งานแต่งงาน', 'งานวันเกิด', 'เค้กวันเกิด', 'จุดพลุ', 'ขบวนพาเหรด', 'โคมลอย', 'ต้นคริสต์มาส', 'ซานตาคลอส', 'อั่งเปา', 'มวยไทย',
+        'รำไทย', 'โขน', 'หนังตะลุง', 'บุญบั้งไฟ', 'แห่เทียนพรรษา', 'ขันหมาก', 'บายศรี', 'ผ้าไหมไทย', 'ปี่พาทย์', 'ตุ๊กตาแม่ลูกดก'
+      ],
+      'วิทยาศาสตร์/อวกาศ': [
+        'ดาวเคราะห์', 'ดวงจันทร์', 'ดวงอาทิตย์', 'หลุมดำ', 'ทางช้างเผือก', 'ดาวหาง', 'อุกกาบาต', 'นักบินอวกาศ', 'สถานีอวกาศ', 'ยานอวกาศ',
+        'กล้องโทรทรรศน์', 'แรงโน้มถ่วง', 'แม่เหล็ก', 'ไฟฟ้า', 'อะตอม', 'โมเลกุล', 'ดีเอ็นเอ', 'แบคทีเรีย', 'ไวรัส', 'ออกซิเจน',
+        'คาร์บอนไดออกไซด์', 'แสงเลเซอร์', 'เสียงสะท้อน', 'ปริซึม', 'เข็มทิศ', 'พลังงานแสงอาทิตย์', 'กังหันลม', 'แผงโซลาร์เซลล์', 'ปฏิกิริยาเคมี', 'ฟอสซิล'
+      ],
+      'ซูเปอร์ฮีโร่': [
+        'สไปเดอร์แมน', 'แบทแมน', 'ซูเปอร์แมน', 'ไอรอนแมน', 'กัปตันอเมริกา', 'ธอร์', 'ฮัลค์', 'แบล็กแพนเธอร์', 'วันเดอร์วูแมน', 'เดอะแฟลช',
+        'อควาแมน', 'แบล็กวิโดว์', 'ด็อกเตอร์สเตรนจ์', 'เดดพูล', 'วูล์ฟเวอรีน', 'โจ๊กเกอร์', 'ธานอส', 'ซุปเปอร์เกิร์ล', 'ชางชี', 'แอนท์แมน',
+        'ซินเดอเรลล่า', 'สโนว์ไวท์', 'ราพันเซล', 'แอเรียล', 'อะลาดิน', 'ปีเตอร์แพน', 'พินอคคิโอ', 'โรบินฮู้ด', 'ทาร์ซาน', 'แดร็กคูล่า'
+      ],
+      'อารมณ์/แนวคิดนามธรรม': [
+        'ความรัก', 'ความสุข', 'ความเศร้า', 'ความโกรธ', 'ความกลัว', 'ความหวัง', 'ความฝัน', 'ความลับ', 'ความจริง', 'คำโกหก',
+        'เวลา', 'อดีต', 'อนาคต', 'โชคชะตา', 'อิสระ', 'ความยุติธรรม', 'มิตรภาพ', 'ความทรงจำ', 'ความหึงหวง', 'ความตื่นเต้น',
+        'ความเหงา', 'ความภูมิใจ', 'ความอดทน', 'จินตนาการ', 'ความคิดสร้างสรรค์', 'แรงบันดาลใจ', 'ความกล้าหาญ', 'ความสงบ', 'ความสมดุล', 'ปาฏิหาริย์'
+      ]
+    };
+
+    const ALL_CATS = Object.keys(WORD_BANK);
+    const TOTAL_WORDS = ALL_CATS.reduce((sum, k) => sum + WORD_BANK[k].length, 0);
+
+    const ROLE_META = {
+      mayor: { name: 'Mayor (นายกเทศมนตรี)', icon: '👑', cls: 'bg-amber-500/15 border-amber-400/45 text-amber-200' },
+      werewolf: { name: 'Werewolf (มนุษย์หมาป่า)', icon: '🐺', cls: 'bg-rose-600/20 border-rose-500/45 text-rose-200' },
+      seer: { name: 'Seer (ผู้หยั่งรู้)', icon: '🔮', cls: 'bg-purple-500/15 border-purple-400/45 text-purple-200' },
+      villager: { name: 'Villager (ชาวบ้าน)', icon: '🏡', cls: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' }
+    };
+
+    const TOKEN_DEFS = [
+      { key: 'yes', label: 'ใช่', emoji: '✅', max: 18, cls: 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/45 text-emerald-200' },
+      { key: 'no', label: 'ไม่ใช่', emoji: '❌', max: 18, cls: 'bg-rose-500/15 hover:bg-rose-500/25 border-rose-400/45 text-rose-200' },
+      { key: 'close', label: 'ใกล้เคียง', emoji: '🔥', max: 1, cls: 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/45 text-amber-200' },
+      { key: 'far', label: 'ไกลมาก', emoji: '🧊', max: 1, cls: 'bg-indigo-500/15 hover:bg-indigo-500/25 border-indigo-400/45 text-indigo-200' },
+      { key: 'correct', label: 'ถูกต้อง!', emoji: '🎉', max: 1, cls: 'bg-gradient-to-r from-emerald-500 to-teal-400 border-emerald-300 text-slate-950 font-extrabold' }
+    ];
+
+    // ==================== Firebase Initialization ====================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'werewords-online-default';
+    let firebaseConfig = null;
+    try {
+      firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    } catch (e) {
+      firebaseConfig = null;
+    }
+
+    const $ = (id) => document.getElementById(id);
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeRoom = null;
+    let localTimerInterval = null;
+
+    // App State
+    let currentRoomCode = null;
+    let roomData = null;
+    let catSearchQuery = '';
+    let localRevealOpen = false;
+    let localBoardPeekOpen = false;
+    let confirmCallback = null;
+
+    // ==================== Helpers ====================
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function openConfirm(title, desc, onOk) {
+      $('confirmTitle').textContent = title;
+      $('confirmDesc').textContent = desc;
+      confirmCallback = onOk;
+      $('confirmModal').classList.remove('hidden');
+    }
+
+    function showView(view) {
+      ['lobby', 'waiting', 'reveal', 'board', 'end'].forEach(v => {
+        $(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      $('btnLeaveRoom').classList.toggle('hidden', view === 'lobby');
+    }
+
+    function copyText(text, successMsg = 'คัดลอกเรียบร้อยแล้ว!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch {
+        showToast('คัดลอกไม่สำเร็จ กรุณาคัดลอกด้วยตนเอง');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function randomRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function getRoomRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'werewords_rooms', code);
+    }
+
+    function isHost() {
+      return roomData && currentUser && roomData.hostId === currentUser.uid;
+    }
+
+    function isMayor() {
+      return roomData && currentUser && roomData.mayorId === currentUser.uid;
+    }
+
+    function getMaxWerewolves(playerCount, mayorHasSecretRole) {
+      const pool = mayorHasSecretRole ? playerCount : Math.max(0, playerCount - 1);
+      // ต้องเหลือ Seer อย่างน้อย 1 และ Villager อย่างน้อย 1
+      return Math.max(1, Math.min(3, pool - 2));
+    }
+
+    async function initFirebase() {
+      if (!firebaseConfig) {
+        $('connStatusText').textContent = '⚠️ ไม่พบการตั้งค่า Firebase';
+        $('connStatusText').className = 'text-xs text-rose-300';
+        return;
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        $('connStatusText').textContent = `🟢 เชื่อมต่อออนไลน์แล้ว (${ALL_CATS.length} หมวด • ${TOTAL_WORDS.toLocaleString()} คำ)`;
+        $('connStatusText').className = 'text-xs text-emerald-300';
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        $('connStatusText').textContent = '🔴 เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ';
+        $('connStatusText').className = 'text-xs text-rose-300';
+        showToast('เชื่อมต่อ Firebase ไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ');
+      }
+    }
+
+    // ==================== Room Subscription ====================
+    function subscribeToRoom(code) {
+      if (unsubscribeRoom) unsubscribeRoom();
+      currentRoomCode = code;
+      const ref = getRoomRef(code);
+
+      unsubscribeRoom = onSnapshot(ref, (snap) => {
+        if (!snap.exists()) {
+          showToast('ไม่พบห้องนี้ หรือห้องถูกปิดไปแล้ว');
+          leaveRoomLocal();
+          return;
+        }
+        roomData = snap.data();
+        renderCurrentState();
+      }, (err) => {
+        console.error('onSnapshot error:', err);
+        showToast('การซิงค์ข้อมูลห้องขัดข้อง');
+      });
+    }
+
+    function leaveRoomLocal() {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+      stopLocalTimer();
+      currentRoomCode = null;
+      roomData = null;
+      localRevealOpen = false;
+      localBoardPeekOpen = false;
+      const url = new URL(window.location.href);
+      url.searchParams.delete('room');
+      window.history.replaceState({}, '', url);
+      showView('lobby');
+    }
+
+    // ==================== Lobby Actions ====================
+    async function createRoom() {
+      if (!currentUser || !db) {
+        showToast('กำลังเชื่อมต่อเซิร์ฟเวอร์ กรุณารอสักครู่...');
+        return;
+      }
+      const name = $('lobbyNameInput').value.trim();
+      if (!name) {
+        showToast('กรุณากรอกชื่อของคุณก่อนสร้างห้อง');
+        $('lobbyNameInput').focus();
+        return;
+      }
+
+      const code = randomRoomCode();
+      const newRoom = {
+        code,
+        hostId: currentUser.uid,
+        phase: 'waiting', // waiting | reveal | board | end
+        createdAt: Date.now(),
+        players: {
+          [currentUser.uid]: {
+            uid: currentUser.uid,
+            name,
+            joinedAt: Date.now(),
+            secretRole: '',
+            isMayor: false,
+            seenRole: false
+          }
+        },
+        settings: {
+          werewolfCount: 1,
+          mayorHasSecretRole: true,
+          durationMins: 4,
+          selectedCats: [...ALL_CATS]
+        },
+        secretWord: '',
+        usedCategory: '',
+        mayorId: '',
+        timerRemainingSec: 240,
+        timerRunning: false,
+        timerEndsAt: null,
+        tokensUsed: { yes: 0, no: 0, close: 0, far: 0, correct: 0 },
+        tokenHistory: [],
+        winner: ''
+      };
+
+      try {
+        await setDoc(getRoomRef(code), newRoom);
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', code);
+        window.history.replaceState({}, '', url);
+        subscribeToRoom(code);
+        showToast(`สร้างห้อง ${code} สำเร็จ! ส่งลิงก์เชิญเพื่อนได้เลย`);
+      } catch (err) {
+        console.error('Create room error:', err);
+        showToast('สร้างห้องไม่สำเร็จ กรุณาลองใหม่');
+      }
+    }
+
+    async function joinRoom() {
+      if (!currentUser || !db) {
+        showToast('กำลังเชื่อมต่อเซิร์ฟเวอร์ กรุณารอสักครู่...');
+        return;
+      }
+      const name = $('lobbyNameInput').value.trim();
+      const code = $('lobbyCodeInput').value.trim().toUpperCase();
+      if (!name) {
+        showToast('กรุณากรอกชื่อของคุณก่อนเข้าห้อง');
+        $('lobbyNameInput').focus();
+        return;
+      }
+      if (code.length !== 4) {
+        showToast('กรุณากรอกรหัสห้อง 4 ตัวอักษร/ตัวเลข');
+        $('lobbyCodeInput').focus();
+        return;
+      }
+
+      try {
+        const ref = getRoomRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showToast(`ไม่พบห้องรหัส "${code}"`);
+          return;
+        }
+        const data = snap.data();
+        const existingPlayer = data.players?.[currentUser.uid];
+
+        if (!existingPlayer && data.phase !== 'waiting') {
+          showToast('ห้องนี้กำลังเล่นอยู่ กรุณารอรอบถัดไป');
+          return;
+        }
+
+        await updateDoc(ref, {
+          [`players.${currentUser.uid}`]: existingPlayer
+            ? { ...existingPlayer, name }
+            : {
+                uid: currentUser.uid,
+                name,
+                joinedAt: Date.now(),
+                secretRole: '',
+                isMayor: false,
+                seenRole: false
+              }
+        });
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', code);
+        window.history.replaceState({}, '', url);
+        subscribeToRoom(code);
+      } catch (err) {
+        console.error('Join room error:', err);
+        showToast('เข้าห้องไม่สำเร็จ กรุณาลองใหม่');
+      }
+    }
+
+    // ==================== Render Router ====================
+    function renderCurrentState() {
+      if (!roomData) return;
+      const phase = roomData.phase;
+      if (phase === 'waiting') {
+        stopLocalTimer();
+        localRevealOpen = false;
+        localBoardPeekOpen = false;
+        showView('waiting');
+        renderWaiting();
+      } else if (phase === 'reveal') {
+        stopLocalTimer();
+        showView('reveal');
+        renderReveal();
+      } else if (phase === 'board') {
+        showView('board');
+        renderBoard();
+      } else if (phase === 'end') {
+        stopLocalTimer();
+        showView('end');
+        renderEnd();
+      }
+    }
+
+    function getSortedPlayers() {
+      const list = Object.values(roomData?.players || {});
+      return list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    }
+
+    // ==================== 2. Render Waiting Room ====================
+    function renderWaiting() {
+      const players = getSortedPlayers();
+      const s = roomData.settings || {};
+      const host = isHost();
+      const maxW = getMaxWerewolves(Math.max(4, players.length), s.mayorHasSecretRole);
+      const wolfCount = Math.min(Math.max(1, s.werewolfCount || 1), maxW);
+
+      $('roomCodeDisplay').textContent = roomData.code;
+      $('waitingPlayerCount').textContent = players.length;
+      $('totalBankBadge').textContent = `${ALL_CATS.length} หมวด • ${TOTAL_WORDS.toLocaleString()} คำ`;
+
+      $('waitingPlayersGrid').innerHTML = players.map(p => {
+        const isMe = p.uid === currentUser?.uid;
+        const pHost = p.uid === roomData.hostId;
+        return `
+          <div class="rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-2 ${
+            isMe ? 'bg-amber-500/15 border-amber-400/45' : 'bg-slate-950/80 border-slate-700/80'
+          }">
+            <div class="font-semibold text-sm text-slate-100 truncate">
+              ${pHost ? '👑 ' : '👤 '}${p.name} ${isMe ? '<span class="text-xs text-amber-300">(คุณ)</span>' : ''}
+            </div>
+            ${pHost ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 shrink-0">หัวหน้าห้อง</span>' : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Host permissions
+      $('settingsPermissionHint').textContent = host
+        ? 'คุณคือหัวหน้าห้อง ปรับการตั้งค่าแล้วกดเริ่มเกมได้เลย'
+        : 'หัวหน้าห้องกำลังตั้งค่าเกม (คุณดูได้แบบเรียลไทม์)';
+      document.querySelectorAll('.host-only-ctrl').forEach(el => {
+        el.disabled = !host;
+        el.classList.toggle('opacity-60', !host);
+        el.classList.toggle('cursor-not-allowed', !host);
+      });
+
+      $('btnStartGame').classList.toggle('hidden', !host);
+      $('waitingForHostBanner').classList.toggle('hidden', host);
+
+      // Werewolf & Mayor Role Toggle
+      $('wolfCountDisplay').textContent = wolfCount;
+      const toggleBtn = $('btnToggleMayorSecret');
+      toggleBtn.textContent = s.mayorHasSecretRole ? 'เปิดอยู่ (สุ่มทับ)' : 'ปิด (Mayor แยก)';
+      toggleBtn.className = `host-only-ctrl px-3 py-1.5 rounded-xl text-xs font-bold border transition shrink-0 ${
+        s.mayorHasSecretRole
+          ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+          : 'bg-slate-800 border-slate-600 text-slate-300'
+      }`;
+
+      const poolCount = s.mayorHasSecretRole ? players.length : Math.max(0, players.length - 1);
+      const villagers = Math.max(0, poolCount - wolfCount - 1);
+      $('roleBreakdownBox').innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-200 font-semibold">🐺 หมาป่า ${wolfCount}</span>
+        <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-200 font-semibold">🔮 ผู้หยั่งรู้ 1</span>
+        <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 font-semibold">🏡 ชาวบ้าน ${villagers}</span>
+        <span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 font-semibold">👑 นายกฯ ${s.mayorHasSecretRole ? '(สุ่มทับได้)' : '(แยกต่างหาก)'}</span>
+      `;
+
+      // Timer Buttons
+      document.querySelectorAll('.dur-btn').forEach(btn => {
+        const active = (s.durationMins || 4) === Number(btn.dataset.dur);
+        btn.className = `dur-btn host-only-ctrl py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition ${
+          active ? 'bg-amber-500 border-amber-300 text-slate-950' : 'bg-slate-950 border-slate-700 text-slate-300'
+        } ${!host ? 'opacity-70 cursor-not-allowed' : ''}`;
+      });
+
+      // Categories
+      const selCats = Array.isArray(s.selectedCats) ? s.selectedCats : ALL_CATS;
+      const q = catSearchQuery.trim().toLowerCase();
+      const filtered = ALL_CATS.filter(c => c.toLowerCase().includes(q));
+      const catGrid = $('categoryGrid');
+      catGrid.innerHTML = '';
+
+      if (!filtered.length) {
+        catGrid.innerHTML = '<span class="text-xs text-slate-500 py-2">ไม่พบหมวดหมู่ที่ค้นหา</span>';
+      } else {
+        filtered.forEach(cat => {
+          const active = selCats.includes(cat);
+          const count = WORD_BANK[cat].length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.disabled = !host;
+          btn.className = `px-3 py-1.5 rounded-xl border text-xs font-semibold transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-amber-500/20 border-amber-400 text-amber-100'
+              : 'bg-slate-950 border-slate-700 text-slate-300'
+          } ${!host ? 'cursor-not-allowed opacity-80' : 'hover:border-slate-500'}`;
+          btn.innerHTML = `<span>${cat}</span><span class="text-[10px] opacity-75">(${count})</span>`;
+          btn.addEventListener('click', () => {
+            if (!isHost()) return;
+            const next = active ? selCats.filter(x => x !== cat) : [...selCats, cat];
+            updateDoc(getRoomRef(currentRoomCode), { 'settings.selectedCats': next });
+          });
+          catGrid.appendChild(btn);
+        });
+      }
+
+      const selWords = selCats.reduce((sum, c) => sum + (WORD_BANK[c]?.length || 0), 0);
+      if (selCats.length === ALL_CATS.length) {
+        $('selectedCatSummary').textContent = `เลือกอยู่: ทุกหมวดหมู่ (${ALL_CATS.length} หมวด • ${selWords.toLocaleString()} คำ)`;
+      } else if (selCats.length === 0) {
+        $('selectedCatSummary').textContent = '⚠️ ยังไม่ได้เลือกหมวด (หากเริ่มเกมจะสุ่มจากทุกหมวดอัตโนมัติ)';
+      } else {
+        $('selectedCatSummary').textContent = `เลือกอยู่: ${selCats.length} หมวด (${selWords.toLocaleString()} คำ)`;
+      }
+    }
+
+    // ==================== Start Game (Host) ====================
+    async function startGame() {
+      if (!isHost()) return;
+      const players = getSortedPlayers();
+      if (players.length < 3) {
+        showToast('ต้องมีผู้เล่นอย่างน้อย 3 คนจึงจะเริ่มเกมได้ (แนะนำ 4–6+ คน)');
+        return;
+      }
+
+      const s = roomData.settings || {};
+      const activeCats = (s.selectedCats && s.selectedCats.length > 0) ? s.selectedCats : ALL_CATS;
+      const pool = [];
+      activeCats.forEach(cat => (WORD_BANK[cat] || []).forEach(w => pool.push({ word: w, cat })));
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+
+      const maxW = getMaxWerewolves(players.length, s.mayorHasSecretRole);
+      const wolfCount = Math.min(Math.max(1, s.werewolfCount || 1), maxW);
+
+      const mayorIdx = Math.floor(Math.random() * players.length);
+      const mayorId = players[mayorIdx].uid;
+      const updatedPlayers = {};
+
+      if (s.mayorHasSecretRole) {
+        const roles = ['seer'];
+        for (let i = 0; i < wolfCount; i++) roles.push('werewolf');
+        while (roles.length < players.length) roles.push('villager');
+        const shuffled = shuffle(roles);
+        players.forEach((p, idx) => {
+          updatedPlayers[p.uid] = {
+            ...p,
+            secretRole: shuffled[idx],
+            isMayor: p.uid === mayorId,
+            seenRole: false
+          };
+        });
+      } else {
+        const roles = ['seer'];
+        for (let i = 0; i < wolfCount; i++) roles.push('werewolf');
+        while (roles.length < players.length - 1) roles.push('villager');
+        const shuffled = shuffle(roles);
+        let rIdx = 0;
+        players.forEach(p => {
+          const isM = p.uid === mayorId;
+          updatedPlayers[p.uid] = {
+            ...p,
+            secretRole: isM ? 'mayor' : shuffled[rIdx++],
+            isMayor: isM,
+            seenRole: false
+          };
+        });
+      }
+
+      try {
+        await updateDoc(getRoomRef(currentRoomCode), {
+          phase: 'reveal',
+          secretWord: picked.word,
+          usedCategory: picked.cat,
+          mayorId,
+          players: updatedPlayers,
+          timerRemainingSec: (s.durationMins || 4) * 60,
+          timerRunning: false,
+          timerEndsAt: null,
+          tokensUsed: { yes: 0, no: 0, close: 0, far: 0, correct: 0 },
+          tokenHistory: [],
+          winner: ''
+        });
+      } catch (err) {
+        console.error('Start game error:', err);
+        showToast('เริ่มเกมไม่สำเร็จ กรุณาลองใหม่');
+      }
+    }
+
+    // ==================== 3. Render Role Reveal ====================
+    function renderReveal() {
+      const players = getSortedPlayers();
+      const me = roomData.players?.[currentUser?.uid];
+      if (!me) return;
+
+      const readyCount = players.filter(p => p.seenRole).length;
+      $('revealReadyBadge').textContent = `ดูบทบาทแล้ว ${readyCount} / ${players.length}`;
+      $('revealMyName').textContent = me.name;
+
+      $('revealLockedBox').classList.toggle('hidden', localRevealOpen);
+      $('revealOpenBox').classList.toggle('hidden', !localRevealOpen);
+
+      if (localRevealOpen) {
+        const meta = ROLE_META[me.secretRole] || ROLE_META.villager;
+        const canSeeWord = me.isMayor || me.secretRole === 'werewolf' || me.secretRole === 'seer';
+        const fellowWolves = me.secretRole === 'werewolf'
+          ? players.filter(p => p.uid !== me.uid && p.secretRole === 'werewolf').map(p => p.name)
+          : [];
+
+        $('revealCardContent').innerHTML = `
+          <div class="text-xs text-slate-400">บทบาทของ <strong class="text-slate-100">${me.name}</strong></div>
+          ${me.isMayor && me.secretRole !== 'mayor' ? `
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border text-sm font-bold ${ROLE_META.mayor.cls}">
+              👑 คุณคือ Mayor (นายกเทศมนตรี)
+            </div>
+          ` : ''}
+          <div>
+            <div class="text-xs text-slate-400 mb-1.5">${me.isMayor && me.secretRole !== 'mayor' ? 'บทบาทลับเสริมของคุณคือ' : 'บทบาทของคุณคือ'}</div>
+            <div class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl border text-lg sm:text-xl font-extrabold ${meta.cls}">
+              <span>${meta.icon}</span>
+              <span>${meta.name}</span>
+            </div>
+          </div>
+          ${fellowWolves.length ? `
+            <div class="rounded-2xl bg-rose-500/15 border border-rose-500/40 p-3 max-w-xs mx-auto text-xs text-rose-200">
+              🐺 เพื่อนร่วมทีมหมาป่าของคุณคือ: <strong class="text-rose-100">${fellowWolves.join(', ')}</strong>
+            </div>
+          ` : ''}
+          ${canSeeWord ? `
+            <div class="rounded-2xl bg-amber-500/10 border border-amber-400/45 p-4 max-w-xs mx-auto">
+              <div class="text-xs text-amber-300">คำลับ (หมวด: ${roomData.usedCategory})</div>
+              <div class="font-display text-3xl font-extrabold text-amber-200 mt-1 tracking-wide">${roomData.secretWord}</div>
+            </div>
+          ` : `
+            <div class="rounded-2xl bg-slate-900 border border-slate-700 p-4 max-w-xs mx-auto">
+              <div class="text-sm font-bold text-slate-200">🔒 คุณไม่เห็นคำลับ</div>
+              <div class="text-xs text-slate-400 mt-1">ช่วยกันตั้งคำถามเพื่อทายคำให้ถูกก่อนหมดเวลา!</div>
+            </div>
+          `}
+        `;
+      }
+
+      $('revealPlayersStatus').innerHTML = players.map(p => `
+        <span class="px-2.5 py-1 rounded-full border text-xs ${
+          p.seenRole ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200' : 'bg-slate-950 border-slate-700 text-slate-400'
+        }">
+          ${p.seenRole ? '✅' : '⏳'} ${p.name}
+        </span>
+      `).join('');
+
+      const canStartBoard = isHost() || isMayor();
+      $('btnGoToBoard').classList.toggle('hidden', !canStartBoard);
+      $('waitStartBoardHint').classList.toggle('hidden', canStartBoard);
+    }
+
+    // ==================== 4. Game Board & Timer Sync ====================
+    function computeRemainingSeconds() {
+      if (!roomData) return 0;
+      if (roomData.timerRunning && roomData.timerEndsAt) {
+        return Math.max(0, Math.ceil((roomData.timerEndsAt - Date.now()) / 1000));
+      }
+      return Math.max(0, Math.floor(roomData.timerRemainingSec || 0));
+    }
+
+    function updateTimerUI() {
+      const rem = computeRemainingSeconds();
+      const el = $('timerDisplay');
+      const card = $('timerCard');
+      el.textContent = formatTime(rem);
+
+      const urgent = rem <= 30 && rem > 0;
+      el.className = `font-display text-6xl sm:text-7xl font-extrabold tracking-wider tabular-nums ${
+        rem === 0 ? 'text-rose-400' : urgent ? 'text-rose-300' : 'text-amber-200'
+      }`;
+      card.classList.toggle('pulse-urgent', urgent && !!roomData?.timerRunning);
+      $('btnTimerToggle').textContent = roomData?.timerRunning ? '⏸ พักเวลา' : '▶️ เล่นต่อ';
+    }
+
+    function startLocalTimer() {
+      stopLocalTimer();
+      updateTimerUI();
+      localTimerInterval = setInterval(updateTimerUI, 250);
+    }
+
+    function stopLocalTimer() {
+      if (localTimerInterval) {
+        clearInterval(localTimerInterval);
+        localTimerInterval = null;
+      }
+    }
+
+    function renderBoard() {
+      const mayor = roomData.players?.[roomData.mayorId];
+      const me = roomData.players?.[currentUser?.uid];
+      const canControlTimer = isHost() || isMayor();
+      const canPressToken = isMayor();
+
+      $('boardCategoryText').textContent = roomData.usedCategory || '-';
+      $('boardMayorName').textContent = mayor ? mayor.name : '-';
+      $('boardWolfCount').textContent = roomData.settings?.werewolfCount || 1;
+
+      $('boardTimerControls').classList.toggle('hidden', !canControlTimer);
+      $('boardTimerControls').classList.toggle('flex', canControlTimer);
+      $('boardEndActions').classList.toggle('hidden', !canControlTimer);
+      $('boardEndActions').classList.toggle('grid', canControlTimer);
+
+      startLocalTimer();
+
+      // Peek Box
+      $('boardPeekBox').classList.toggle('hidden', !localBoardPeekOpen);
+      $('boardPeekLabel').textContent = localBoardPeekOpen ? 'ซ่อน' : 'แสดง';
+      if (localBoardPeekOpen && me) {
+        const meta = ROLE_META[me.secretRole] || ROLE_META.villager;
+        const canSeeWord = me.isMayor || me.secretRole === 'werewolf' || me.secretRole === 'seer';
+        $('boardPeekBox').innerHTML = `
+          <div class="text-xs text-slate-300">${me.isMayor ? '👑 Mayor • ' : ''}${meta.icon} ${meta.name}</div>
+          ${canSeeWord
+            ? `<div class="font-display text-3xl font-extrabold text-amber-200 mt-1">${roomData.secretWord}</div>`
+            : `<div class="text-sm font-bold text-slate-300 mt-1">🔒 คุณไม่เห็นคำลับ ช่วยกันทายให้ถูก!</div>`
+          }
+        `;
+      }
+
+      // Tokens
+      const usedMap = roomData.tokensUsed || {};
+      const total = Object.values(usedMap).reduce((a, b) => a + b, 0);
+      $('totalTokenCount').textContent = total;
+      $('tokenPermHint').textContent = canPressToken
+        ? 'คุณคือ Mayor กดโทเคนตอบคำถามเพื่อนได้เลย!'
+        : 'เฉพาะ Mayor เท่านั้นที่กดโทเคนได้';
+
+      const grid = $('tokenButtonsGrid');
+      grid.innerHTML = '';
+      TOKEN_DEFS.forEach(t => {
+        const used = usedMap[t.key] || 0;
+        const left = Math.max(0, t.max - used);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = !canPressToken || left === 0;
+        btn.className = `px-3 py-3 rounded-2xl border flex items-center justify-between gap-2 text-xs sm:text-sm font-bold transition ${t.cls} ${
+          (!canPressToken || left === 0) ? 'opacity-50 cursor-not-allowed' : 'active:scale-[0.97]'
+        }`;
+        btn.innerHTML = `
+          <span>${t.emoji} ${t.label}</span>
+          <span class="px-2 py-0.5 rounded-lg bg-black/25 text-[11px] tabular-nums">เหลือ ${left}</span>
+        `;
+        btn.addEventListener('click', async () => {
+          if (!isMayor() || left === 0) return;
+          const nextHistory = [...(roomData.tokenHistory || []), { label: t.label, emoji: t.emoji }].slice(-24);
+          if (t.key === 'correct') {
+            await updateDoc(getRoomRef(currentRoomCode), {
+              [`tokensUsed.${t.key}`]: used + 1,
+              tokenHistory: nextHistory,
+              timerRunning: false,
+              timerRemainingSec: computeRemainingSeconds(),
+              timerEndsAt: null,
+              winner: 'village',
+              phase: 'end'
+            });
+          } else {
+            await updateDoc(getRoomRef(currentRoomCode), {
+              [`tokensUsed.${t.key}`]: used + 1,
+              tokenHistory: nextHistory
+            });
+          }
+        });
+        grid.appendChild(btn);
+      });
+
+      const hist = roomData.tokenHistory || [];
+      $('tokenHistoryList').innerHTML = hist.length
+        ? hist.slice(-18).map(h => `<span class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-xs text-slate-200">${h.emoji} ${h.label}</span>`).join('')
+        : '<span class="text-xs text-slate-500">ยังไม่มีโทเคนคำตอบ</span>';
+    }
+
+    // ==================== 5. Summary & Reveal ====================
+    function renderEnd() {
+      const players = getSortedPlayers();
+      const canControl = isHost() || isMayor();
+      const winMap = {
+        village: '🏡 ชาวบ้านทายคำถูก!',
+        werewolf: '🐺 หมาป่าชนะ!',
+        vote: '⚖️ โหวตจับหมาป่า / ผู้หยั่งรู้'
+      };
+
+      $('endSecretWord').textContent = roomData.secretWord || '-';
+      $('endMetaText').textContent = `หมวด: ${roomData.usedCategory || '-'} • หมาป่า ${roomData.settings?.werewolfCount || 1} ตัว`;
+      $('endWinnerBadge').textContent = winMap[roomData.winner] || 'จบเกมแล้ว';
+
+      $('endWinnerPicker').classList.toggle('hidden', !canControl);
+      $('endWinnerPicker').classList.toggle('grid', canControl);
+      document.querySelectorAll('.win-btn').forEach(btn => {
+        const key = btn.dataset.win;
+        const active = roomData.winner === key;
+        if (key === 'village') {
+          btn.className = `win-btn py-2.5 px-3 rounded-2xl border font-bold text-xs sm:text-sm transition ${
+            active ? 'bg-emerald-500 border-emerald-300 text-slate-950' : 'bg-slate-950 border-emerald-500/35 text-emerald-200'
+          }`;
+        } else if (key === 'werewolf') {
+          btn.className = `win-btn py-2.5 px-3 rounded-2xl border font-bold text-xs sm:text-sm transition ${
+            active ? 'bg-rose-600 border-rose-400 text-white' : 'bg-slate-950 border-rose-500/35 text-rose-200'
+          }`;
+        } else {
+          btn.className = `win-btn py-2.5 px-3 rounded-2xl border font-bold text-xs sm:text-sm transition ${
+            active ? 'bg-amber-500 border-amber-300 text-slate-950' : 'bg-slate-950 border-amber-500/35 text-amber-200'
+          }`;
+        }
+      });
+
+      $('endPlayersList').innerHTML = players.map(p => {
+        const meta = ROLE_META[p.secretRole] || ROLE_META.villager;
+        const mayorPrefix = p.isMayor && p.secretRole !== 'mayor' ? '👑 ' : '';
+        return `
+          <div class="rounded-2xl border p-3.5 flex items-center justify-between gap-2 ${meta.cls}">
+            <div class="font-bold text-sm truncate">${mayorPrefix}${p.name}</div>
+            <div class="text-xs font-semibold shrink-0">${meta.icon} ${meta.name}</div>
+          </div>
+        `;
+      }).join('');
+
+      $('btnPlayAgain').classList.toggle('hidden', !isHost());
+    }
+
+    // ==================== Event Listeners ====================
+    $('btnCreateRoom').addEventListener('click', createRoom);
+    $('btnJoinRoom').addEventListener('click', joinRoom);
+    $('lobbyCodeInput').addEventListener('input', (e) => {
+      e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    });
+
+    $('btnLeaveRoom').addEventListener('click', () => {
+      openConfirm('ออกจากห้อง?', 'คุณต้องการออกจากห้องเกมนี้หรือไม่?', leaveRoomLocal);
+    });
+
+    $('btnCopyCode').addEventListener('click', () => {
+      if (currentRoomCode) copyText(currentRoomCode, `📋 คัดลอกรหัสห้อง ${currentRoomCode} แล้ว!`);
+    });
+
+    $('btnCopyLink').addEventListener('click', () => {
+      if (!currentRoomCode) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', currentRoomCode);
+      copyText(url.toString(), '🔗 คัดลอกลิงก์เชิญเพื่อนแล้ว! ส่งใน LINE/Discord ได้เลย');
+    });
+
+    // Waiting Room Settings
+    $('btnWolfMinus').addEventListener('click', () => {
+      if (!isHost()) return;
+      const cur = roomData.settings?.werewolfCount || 1;
+      if (cur > 1) updateDoc(getRoomRef(currentRoomCode), { 'settings.werewolfCount': cur - 1 });
+    });
+
+    $('btnWolfPlus').addEventListener('click', () => {
+      if (!isHost()) return;
+      const players = getSortedPlayers();
+      const maxW = getMaxWerewolves(Math.max(4, players.length), roomData.settings?.mayorHasSecretRole);
+      const cur = roomData.settings?.werewolfCount || 1;
+      if (cur < maxW) updateDoc(getRoomRef(currentRoomCode), { 'settings.werewolfCount': cur + 1 });
+    });
+
+    $('btnToggleMayorSecret').addEventListener('click', () => {
+      if (!isHost()) return;
+      const next = !roomData.settings?.mayorHasSecretRole;
+      updateDoc(getRoomRef(currentRoomCode), { 'settings.mayorHasSecretRole': next });
+    });
+
+    document.querySelectorAll('.dur-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!isHost()) return;
+        updateDoc(getRoomRef(currentRoomCode), { 'settings.durationMins': Number(btn.dataset.dur) });
+      });
+    });
+
+    $('btnSelectAllCats').addEventListener('click', () => {
+      if (!isHost()) return;
+      updateDoc(getRoomRef(currentRoomCode), { 'settings.selectedCats': [...ALL_CATS] });
+    });
+
+    $('btnClearCats').addEventListener('click', () => {
+      if (!isHost()) return;
+      updateDoc(getRoomRef(currentRoomCode), { 'settings.selectedCats': [] });
+    });
+
+    $('catSearchInput').addEventListener('input', (e) => {
+      catSearchQuery = e.target.value;
+      if (roomData && roomData.phase === 'waiting') renderWaiting();
+    });
+
+    $('btnStartGame').addEventListener('click', startGame);
+
+    // Reveal Actions
+    $('btnShowMyRole').addEventListener('click', async () => {
+      localRevealOpen = true;
+      renderReveal();
+      if (currentUser && roomData && !roomData.players?.[currentUser.uid]?.seenRole) {
+        await updateDoc(getRoomRef(currentRoomCode), { [`players.${currentUser.uid}.seenRole`]: true });
+      }
+    });
+
+    $('btnHideMyRole').addEventListener('click', () => {
+      localRevealOpen = false;
+      renderReveal();
+    });
+
+    $('btnGoToBoard').addEventListener('click', async () => {
+      if (!isHost() && !isMayor()) return;
+      const sec = (roomData.settings?.durationMins || 4) * 60;
+      await updateDoc(getRoomRef(currentRoomCode), {
+        phase: 'board',
+        timerRemainingSec: sec,
+        timerRunning: true,
+        timerEndsAt: Date.now() + sec * 1000
+      });
+    });
+
+    // Board Actions
+    $('btnTimerToggle').addEventListener('click', async () => {
+      if (!isHost() && !isMayor()) return;
+      if (roomData.timerRunning) {
+        await updateDoc(getRoomRef(currentRoomCode), {
+          timerRunning: false,
+          timerRemainingSec: computeRemainingSeconds(),
+          timerEndsAt: null
+        });
+      } else {
+        const rem = computeRemainingSeconds();
+        if (rem <= 0) return;
+        await updateDoc(getRoomRef(currentRoomCode), {
+          timerRunning: true,
+          timerEndsAt: Date.now() + rem * 1000
+        });
+      }
+    });
+
+    $('btnTimerPlus30').addEventListener('click', async () => {
+      if (!isHost() && !isMayor()) return;
+      const rem = computeRemainingSeconds() + 30;
+      await updateDoc(getRoomRef(currentRoomCode), roomData.timerRunning
+        ? { timerEndsAt: Date.now() + rem * 1000, timerRemainingSec: rem }
+        : { timerRemainingSec: rem }
+      );
+      showToast('+30 วินาที!');
+    });
+
+    $('btnBoardPeek').addEventListener('click', () => {
+      localBoardPeekOpen = !localBoardPeekOpen;
+      renderBoard();
+    });
+
+    $('btnGuessedRight').addEventListener('click', async () => {
+      if (!isHost() && !isMayor()) return;
+      await updateDoc(getRoomRef(currentRoomCode), {
+        timerRunning: false,
+        timerRemainingSec: computeRemainingSeconds(),
+        timerEndsAt: null,
+        winner: 'village',
+        phase: 'end'
+      });
+    });
+
+    $('btnEndGame').addEventListener('click', async () => {
+      if (!isHost() && !isMayor()) return;
+      await updateDoc(getRoomRef(currentRoomCode), {
+        timerRunning: false,
+        timerRemainingSec: computeRemainingSeconds(),
+        timerEndsAt: null,
+        winner: 'werewolf',
+        phase: 'end'
+      });
+    });
+
+    // Summary Actions
+    document.querySelectorAll('.win-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!isHost() && !isMayor()) return;
+        await updateDoc(getRoomRef(currentRoomCode), { winner: btn.dataset.win });
+      });
+    });
+
+    $('btnCopySummary').addEventListener('click', () => {
+      if (!roomData) return;
+      const winMap = {
+        village: '🏡 ชาวบ้านทายคำถูก!',
+        werewolf: '🐺 หมาป่าชนะ!',
+        vote: '⚖️ โหวตจับหมาป่า / ผู้หยั่งรู้'
+      };
+      const players = getSortedPlayers();
+      const lines = [
+        `🐺 สรุปผลเกม Werewords Online (ห้อง ${roomData.code})`,
+        `คำลับ: ${roomData.secretWord} (หมวด: ${roomData.usedCategory} • หมาป่า ${roomData.settings?.werewolfCount || 1} ตัว)`,
+        `ผลการแข่งขัน: ${winMap[roomData.winner] || 'จบเกม'}`,
+        '--- เฉลยบทบาทผู้เล่น ---',
+        ...players.map(p => {
+          const m = ROLE_META[p.secretRole] || ROLE_META.villager;
+          const mayorTag = p.isMayor && p.secretRole !== 'mayor' ? '👑 Mayor + ' : '';
+          return `- ${p.name}: ${mayorTag}${m.icon} ${m.name}`;
+        })
+      ];
+      copyText(lines.join('\n'), '📋 คัดลอกสรุปผลสำหรับวาง LINE / Discord แล้ว!');
+    });
+
+    $('btnPlayAgain').addEventListener('click', async () => {
+      if (!isHost()) return;
+      const players = getSortedPlayers();
+      const resetPlayers = {};
+      players.forEach(p => {
+        resetPlayers[p.uid] = { ...p, secretRole: '', isMayor: false, seenRole: false };
+      });
+      await updateDoc(getRoomRef(currentRoomCode), {
+        phase: 'waiting',
+        secretWord: '',
+        usedCategory: '',
+        mayorId: '',
+        players: resetPlayers,
+        timerRunning: false,
+        timerEndsAt: null,
+        tokensUsed: { yes: 0, no: 0, close: 0, far: 0, correct: 0 },
+        tokenHistory: [],
+        winner: ''
+      });
+    });
+
+    // Modals
+    const rulesModal = $('rulesModal');
+    $('btnRules').addEventListener('click', () => rulesModal.classList.remove('hidden'));
+    $('btnCloseRules').addEventListener('click', () => rulesModal.classList.add('hidden'));
+    $('btnRulesOk').addEventListener('click', () => rulesModal.classList.add('hidden'));
+    rulesModal.addEventListener('click', (e) => { if (e.target === rulesModal) rulesModal.classList.add('hidden'); });
+
+    $('btnConfirmCancel').addEventListener('click', () => {
+      $('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    });
+    $('btnConfirmOk').addEventListener('click', () => {
+      $('confirmModal').classList.add('hidden');
+      if (confirmCallback) confirmCallback();
+      confirmCallback = null;
+    });
+
+    // Check URL ?room=XXXX on boot
+    (async function boot() {
+      const params = new URLSearchParams(window.location.search);
+      const invitedCode = params.get('room');
+      if (invitedCode) {
+        const clean = invitedCode.trim().toUpperCase().slice(0, 4);
+        $('lobbyCodeInput').value = clean;
+        $('lobbyInviteCode').textContent = clean;
+        $('lobbyInviteBanner').classList.remove('hidden');
+      }
+      await initFirebase();
+    })();
+  </script>
+</body>
+</html>
